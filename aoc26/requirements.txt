@@ -1,0 +1,4 @@
+polyomino
+pulp
+shapely
+pytest
