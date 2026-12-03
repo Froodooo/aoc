@@ -40,26 +40,20 @@ def count_squares(trees: List[(int, int)], nr_of_rows: int) -> int:
         count += count_squares_in_row(trees_in_row, trees)
     return count
 
-def count_rotated_squares_in_row(trees_in_row: List[(int, int)], trees: List[(int, int)]) -> int:
-    '''Count the number of squares in a row formed by the trees.'''
-    seen = set()
-    for (x, y) in trees_in_row:
-        for (x2, y2) in trees:
-            if x == x2 and y == y2: continue
-            if (y2, x) in trees and (y, x2) in trees:
-                seen.add(tuple(sorted([(x, y), (x2, y2), (y2, x), (y, x2)])))
-                    
-    return len(seen)
-
-def count_rotated_squares(trees: List[(int, int)], nr_of_rows: int) -> int:
+def count_rotated_squares(trees: List[(int, int)]) -> int:
     '''Count the number of rotated squares formed by the trees.'''
-    seen = set()
-    for (x, y) in trees:
+    pts = set(trees)
+    squares = set()
+    for (x1, y1) in trees:
         for (x2, y2) in trees:
-            if (y2, x) in trees and (y, x2) in trees and ((y2, x) not in [(x, y), (x2, y2), (y, x2)] and (y, x2) not in [(x, y), (x2, y2), (y2, x)]):
-                seen.add(tuple(sorted([(x, y), (x2, y2), (y2, x), (y, x2)])))
-                    
-    return len(seen)
+            if (x1, y1) == (x2, y2): continue
+            dx, dy = x2 - x1, y2 - y1
+            # rotate the edge vector 90 degrees (try both sides of the edge)
+            for sx, sy in ((-dy, dx), (dy, -dx)):
+                p3, p4 = (x1 + sx, y1 + sy), (x2 + sx, y2 + sy)
+                if p3 in pts and p4 in pts:
+                    squares.add(frozenset([(x1, y1), (x2, y2), p3, p4]))
+    return len(squares)
 
 def part_one(data: List[str]) -> int:
     '''Solve part one. Replace with puzzle logic.'''
@@ -72,6 +66,6 @@ def part_one(data: List[str]) -> int:
 def part_two(data: List[str]) -> int:
     '''Solve part two. Replace with puzzle logic.'''
     trees = extract_trees(data)
-    count = count_rotated_squares(trees, len(data))
+    count = count_rotated_squares(trees)
 
     return count
