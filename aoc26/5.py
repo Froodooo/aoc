@@ -73,16 +73,18 @@ def part_one(buttons: List[tuple]) -> int:
 
 def part_two(buttons: List[str]) -> int:
     button_values = set()
-    queue = deque([(0, 0)])  # [(current_value, button_count)]
+    queue = deque([0])
 
     while queue:
-        current_value, button_count = queue.popleft()
+        current_value = queue.popleft()
         if current_value in button_values: continue
         button_values.add(current_value)
 
+        # Continue to press buttons until we reach a value with more than 4 digits.
+        # This limit prevents infinite loops.
         for button in buttons:
             new_value = press_button(button, current_value)
             if len(str(new_value)) <= 4:
-                queue.append((new_value, button_count + 1))
+                queue.append(new_value)
 
     return sum(button_values)
