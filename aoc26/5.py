@@ -53,30 +53,12 @@ def press_button(button: tuple, current_value: int) -> int:
 
     return new_value if len(str(new_value)) <= 4 else current_value
 
-def push_x_buttons(buttons: List[tuple], x: int) -> int:
-    '''Simulate pressing a sequence of buttons and return the final value.'''
-    possible_values = set()
-    button_combinations = list(product(buttons, repeat=x))
-    for button_combo in button_combinations:
-        value = 0
-        for button in button_combo:
-            value = press_button(button, value)
-        possible_values.add(value)
-
-    return possible_values
-
-def part_one(buttons: List[tuple]) -> int:
-    button_values = push_x_buttons(buttons, 3)
-
-    return sum(button_values)
-
-
-def part_two(buttons: List[str]) -> int:
+def sum_button_values(buttons: List[tuple], digit_limit: int, max_presses: int = -1) -> int:
     button_values = set()
-    queue = deque([0])
+    queue = deque([(0, 0)]) # [(current_value, button_press_count)]
 
     while queue:
-        current_value = queue.popleft()
+        current_value, button_press_count = queue.popleft()
         if current_value in button_values: continue
         button_values.add(current_value)
 
@@ -84,7 +66,15 @@ def part_two(buttons: List[str]) -> int:
         # This limit prevents infinite loops.
         for button in buttons:
             new_value = press_button(button, current_value)
-            if len(str(new_value)) <= 4:
-                queue.append(new_value)
+            if len(str(new_value)) <= digit_limit and \
+                (max_presses == -1 or button_press_count + 1 <= max_presses):
+                queue.append((new_value, button_press_count + 1))
 
     return sum(button_values)
+
+def part_one(buttons: List[tuple]) -> int:
+    return sum_button_values(buttons, 4, 3)
+
+
+def part_two(buttons: List[str]) -> int:
+    return sum_button_values(buttons, 4)
