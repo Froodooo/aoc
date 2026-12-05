@@ -1,3 +1,4 @@
+from collections import deque
 from pathlib import Path
 from typing import List
 from itertools import product
@@ -65,12 +66,23 @@ def push_x_buttons(buttons: List[tuple], x: int) -> int:
     return possible_values
 
 def part_one(buttons: List[tuple]) -> int:
-    triple_button_values = push_x_buttons(buttons, 3)
+    button_values = push_x_buttons(buttons, 3)
 
-    return sum(triple_button_values)
+    return sum(button_values)
 
 
 def part_two(buttons: List[str]) -> int:
-    triple_button_values = push_x_buttons(buttons, 3)
-    
-    return sum(triple_button_values)
+    button_values = set()
+    queue = deque([(0, 0)])  # [(current_value, button_count)]
+
+    while queue:
+        current_value, button_count = queue.popleft()
+        if current_value in button_values: continue
+        button_values.add(current_value)
+
+        for button in buttons:
+            new_value = press_button(button, current_value)
+            if len(str(new_value)) <= 4:
+                queue.append((new_value, button_count + 1))
+
+    return sum(button_values)
