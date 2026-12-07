@@ -99,4 +99,4 @@ def part_two(data: List[str]) -> Tuple[int, int]:
         y = model[Int("X_y")].as_long()
         return x, y
     else:
-        raise ValueError("No solution found for the shovel's location.")
+        raise ValueError("No solution found for the X's location.")
