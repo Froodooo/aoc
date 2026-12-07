@@ -61,17 +61,12 @@ def part_one(data: List[str]) -> Tuple[int, int]:
 
 def part_two(data: List[str]) -> Tuple[int, int]:
     instructions = parse_instructions(data)
-    shovel = next((loc, instr_type, coordinates) for loc, instr_type, coordinates in instructions if loc == "SHOVEL")
-    x, y = find_location(shovel, instructions)
-
-    # Replace the shovel's location in the instructions
-    updated_instructions = [(loc, instr_type, coordinates) if loc != "SHOVEL" else ("SHOVEL", LOCATION, (x, y)) for loc, instr_type, coordinates in instructions]
 
     # Create a Z3 solver
     solver = Solver()
 
     # Create Z3 variables for the shovel's location
-    for instruction in updated_instructions:
+    for instruction in instructions:
         loc, instr_type, coordinates = instruction
         if instr_type == LOCATION:
             x_var = Int(f"{loc}_x")
