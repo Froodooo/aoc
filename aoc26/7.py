@@ -1,6 +1,6 @@
 from pathlib import Path
 from typing import List, Dict, Tuple
-import z3
+from z3 import *
 
 from utils import read_to_list
 
@@ -60,4 +60,48 @@ def part_one(data: List[str]) -> Tuple[int, int]:
     return x, y
 
 def part_two(data: List[str]) -> Tuple[int, int]:
-    return 0,0
+    instructions = parse_instructions(data)
+    shovel = next((loc, instr_type, coordinates) for loc, instr_type, coordinates in instructions if loc == "SHOVEL")
+    x, y = find_location(shovel, instructions)
+
+    # Replace the shovel's location in the instructions
+    updated_instructions = [(loc, instr_type, coordinates) if loc != "SHOVEL" else ("SHOVEL", LOCATION, (x, y)) for loc, instr_type, coordinates in instructions]
+
+    # Create a Z3 solver
+    solver = Solver()
+
+    # Create Z3 variables for the shovel's location
+    for instruction in updated_instructions:
+        loc, instr_type, coordinates = instruction
+        if instr_type == LOCATION:
+            x_var = Int(f"{loc}_x")
+            y_var = Int(f"{loc}_y")
+            solver.add(x_var == coordinates[0])
+            solver.add(y_var == coordinates[1])
+        elif instr_type == RELATIVE:
+            (x_offset, y_offset), relative_location = coordinates
+            x_var = Int(f"{loc}_x")
+            y_var = Int(f"{loc}_y")
+            x_rel_var = Int(f"{relative_location}_x")
+            y_rel_var = Int(f"{relative_location}_y")
+            solver.add(x_var == x_rel_var + x_offset)
+            solver.add(y_var == y_rel_var + y_offset)
+        elif instr_type == BETWEEN:
+            left, right = coordinates
+            x_left_var = Int(f"{left}_x")
+            y_left_var = Int(f"{left}_y")
+            x_right_var = Int(f"{right}_x")
+            y_right_var = Int(f"{right}_y")
+            x_var = Int(f"{loc}_x")
+            y_var = Int(f"{loc}_y")
+            solver.add(x_var * 2 == x_left_var + x_right_var)
+            solver.add(y_var * 2 == y_left_var + y_right_var)
+
+    # Check if the constraints are satisfiable
+    if solver.check() == sat:
+        model = solver.model()
+        x = model[Int("X_x")].as_long()
+        y = model[Int("X_y")].as_long()
+        return x, y
+    else:
+        raise ValueError("No solution found for the shovel's location.")
