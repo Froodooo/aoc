@@ -1,3 +1,4 @@
+from math import isqrt
 from pathlib import Path
 from typing import List
 
@@ -32,7 +33,25 @@ def part_one(data: List[str]) -> int:
 
     return extract_password(extended_seed, data['start'], data['length'])
 
-def part_two(data: List[str]) -> int:
-    '''Solve part two. Replace with puzzle logic.'''
-    # TODO: implement
-    return 0
+def char_at(seed: str, index: int) -> str:
+    '''Return the character at a 0-based index of the extended seed.
+
+    Traces the index back to the original seed without building the
+    extended string. Requires a seed of at least 2 characters.
+    '''
+    seed_length = len(seed)
+    while index >= seed_length:
+        # Step `s` appends `s` characters, after s(s-1)/2 earlier ones.
+        step = (1 + isqrt(1 + 8 * (index - seed_length))) // 2
+        offset = index - seed_length - step * (step - 1) // 2
+        # The block is reversed, so a higher offset maps to a lower index.
+        index = 2 * step - 2 - offset
+
+    return seed[index]
+
+def extract_password_by_index(seed: str, start: int, length: int) -> str:
+    first = start - 1
+    return ''.join(char_at(seed, i) for i in range(first, first + length))
+
+def part_two(data: List[str]) -> str:
+    return extract_password_by_index(data['seed'], data['start'] + 100000000000000, data['length'])
